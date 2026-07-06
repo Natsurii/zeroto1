@@ -79,7 +79,7 @@ MEMORY
 }
 ```
 - `name` - the identifier of the region
-- `atttributes` - access permissions of the region
+- eatttributes` - access permissions of the region
 - `ORIGIN` - defines the start of address
 - `LENGTH` - Specifies the size of memory region
 
@@ -114,5 +114,40 @@ SECTIONS
   } >memory_region [AT>load_address] [ALIGN(expression)] [:phdr_expression] [=fill_expression]
 
 }
+```
+- `output_section_name` - name given to the output section. Ususally the `.text`, `.bss`, or `.data`
+- `address` - optional and specifes the start address of section of the memory. Often blank so that the linker set the address based on the order of the sections and memory regions defined in the script.
+- `input_section_information` - determines the input sections from compiled object files should be included in this output section. E.g. wildcard are used (`*(.text)`) to all `.text` in the object files should be reside to this memory output section.
+- `>memory_region` - assign the specific region based on the `MEMORY` directives. We uses this to tell the linker what memory map should reside this section. E.g. the code sections should reside on `FLASH` regions, so we use `.code {} >FLASH`
+- `[AT>load_address]` - another optional and specifies the load address of the section. Useful in some scenarions where execution address is different from loading address.
+- `[ALIGN(expression)]` - Optional and aligns the start to a n daddres that meet the specific alignment requirements for speed and compatibility
+- `[:phdr_expression]` - Optional and associates a specific section to a program header, which is part of Executable Linkable Format (ELF) file. ELF provides data to system loader about the information on how to load and execute the different segments of a program.
+- `[=fill_expression]` - optional and specifies a byte value to fill the gapps in between sections or at the end to reach a certain alignment.
+
+### `KEEP` directive
+This directive ensures that specific symbols or sections are not removed by the linker during optimization, even the linker thinks it is unoptimized or unused. Crucial for vector tables and initialization functions that must be present in binary.
+
+#### Syntax
+```ld
+KEEP(section)
+```
+
+
+### `>region` directive
+Tells the linker to place the particular section to specific region.
+
+#### Syntax
+```ld
+section >region
+```
+
+### `ALIGN` directive
+Adjust the location counter to align with specified boundaries. The counter tracks the current memry address allocated by linker for placing sections or parts of the output file during linking. It is also a builtin varbile where liker is placing sections or parts of the output file during the linking process and it is denoted by a dot `(.)` in linker scripts.
+
+The align directive should have a expression must be in power of two.
+
+#### Syntax
+```ld
+. = ALIGN(expression);
 ```
 
